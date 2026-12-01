@@ -32,7 +32,8 @@ module.exports = async (req, res) => {
     const r = await page.goto(`https://${host}/${slug}`, { waitUntil: "networkidle0", timeout: 30000 });
     if (!r || r.status() !== 200) return res.status(404).send("No encontré esa propuesta.");
 
-    // Arma el deck (igual que para el PDF) y lo deja visible en pantalla
+    // Mide el texto a lo ancho de Futura (la fuente que usa Keynote) y arma el deck (igual que para el PDF)
+    await page.evaluate(K.medirComoFutura);
     const titulo = await page.evaluate(async () => {
       if (typeof window.prepararDeck !== "function") throw new Error("La página no tiene deck.");
       await window.prepararDeck();

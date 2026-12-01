@@ -95,8 +95,11 @@
         const br = b.getBoundingClientRect();
         const cl = br.left + px(bcs.borderLeftWidth) + px(bcs.paddingLeft), cr = br.right - px(bcs.borderRightWidth) - px(bcs.paddingRight);
         // Líneas que ocupa el texto (rectángulos que se enciman en vertical = misma línea)
-        let lineas = 0, fin = -Infinity;
-        [...blq.rects].sort((a, q) => a.top - q.top).forEach((q) => { if (q.top >= fin - 2) { lineas++; fin = q.bottom; } else fin = Math.max(fin, q.bottom); });
+        // (renglón nuevo = empieza más de media altura abajo del anterior; los renglones pueden encimarse un poco)
+        let lineas = 0, top = -Infinity, alto = 0;
+        [...blq.rects].sort((a, q) => a.top - q.top).forEach((q) => {
+          if (q.top > top + Math.min(q.height, alto || q.height) * 0.5) { lineas++; top = q.top; alto = q.height; }
+        });
         // Una sola línea, sin cortes o texto suelto en flex/grid: la caja se ajusta al texto (con holgura al armar)
         const libre = blq.anon || lineas === 1 || runs.every((r) => r.nowrap) || cr - cl < 4;
         const l = libre ? U.l : Math.min(cl, U.l), r = libre ? U.r : Math.max(cr, U.r);
@@ -125,6 +128,25 @@
     });
   }
 
+  // En el servidor no hay Futura (licencia): el deck se mide con Jost. Para que las líneas se corten igual que
+  // con la Futura que usará Keynote, Jost se agranda a lo ancho de Futura (Book ≈ 103 %, Bold ≈ 110 %; medido).
+  // Solo afecta la medición: el texto se oculta en la imagen y en Keynote sale en Futura. Va ANTES de prepararDeck().
+  async function medirComoFutura() {
+    if (document.fonts && [...document.fonts].some((f) => /Futura/i.test(f.family) && f.status === "loaded")) return "futura";
+    for (const sh of document.styleSheets) {
+      let rules; try { rules = sh.cssRules; } catch (_) { continue; }
+      for (let i = rules.length - 1; i >= 0; i--)
+        if (rules[i] instanceof CSSFontFaceRule && /Jost 4S/.test(rules[i].style.getPropertyValue("font-family"))) sh.deleteRule(i);
+    }
+    const st = document.createElement("style");
+    const src = 'src:url("assets/fonts/Jost-latin.woff2") format("woff2")';
+    st.textContent = `@font-face{font-family:"Jost 4S";font-weight:300 550;${src};size-adjust:103%}` +
+      `@font-face{font-family:"Jost 4S";font-weight:551 900;${src};size-adjust:110%}`;
+    document.head.appendChild(st);
+    await Promise.all(['400 16px "Jost 4S"', '700 16px "Jost 4S"'].map((f) => document.fonts.load(f)));
+    return "jost";
+  }
+
   // Estilo que deja invisibles los textos marcados (sin mover nada)
   const CSS_SIN_TEXTO = "[data-kt]{color:transparent!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke:0 transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}";
 
@@ -142,8 +164,14 @@
     pptx.author = "4S Real Estate"; pptx.company = "4S Real Estate";
     if (opts.titulo) pptx.title = opts.titulo;
     const IN = (v) => +(v / 96).toFixed(4), PT = (v) => +(v * 0.75).toFixed(2);
-    // Posición vertical: la caja empieza donde la primera línea deja su línea base igual que en la lámina
-    const ajusteY = opts.ajusteY || ((b) => b.y);
+    // Posición vertical por la línea base de la primera línea (no depende de la fuente con que se midió):
+    // en Keynote la línea base queda a ≈ ASC × tamaño debajo del borde de la caja (medido en Keynote)
+    const ASC = { bebas: 0.757, futuraB: 0.966, futura: 0.976 };
+    const ajusteY = opts.ajusteY || ((b) => {
+      const r = b.runs.reduce((a, x) => (x.size > a.size ? x : a), b.runs[0]);
+      const k = /bebas/i.test(r.fam) ? ASC.bebas : r.peso >= 550 ? ASC.futuraB : ASC.futura;
+      return b.base != null ? b.base - k * r.size : b.y;
+    });
 
     laminas.forEach((L) => {
       const s = pptx.addSlide();
@@ -159,12 +187,14 @@
           if (r.u) o.underline = { style: "sng" };
           return { text: r.t, options: o };
         });
-        // Un poco de holgura para que Keynote no corte líneas que en la lámina sí caben
-        const extra = b.libre ? Math.max(8, b.w * 0.08) : 3;
+        // Una sola línea: sin cortes (Keynote la deja en un renglón, anclada a su alineación).
+        // Varias líneas: se acomodan en el mismo ancho que en la lámina, con un poco de holgura.
+        const una = b.lineas === 1;
+        const extra = una ? 0 : b.libre ? Math.max(8, b.w * 0.08) : 3;
         const x = b.align === "right" ? b.x - extra : b.align === "center" ? b.x - extra / 2 : b.x;
         s.addText(runs, {
           x: IN(x), y: IN(ajusteY(b)), w: IN(b.w + extra), h: IN(Math.max(b.h, 8)),
-          margin: 0, align: b.align, valign: "top", wrap: true, fit: "none", isTextBox: true,
+          margin: 0, align: b.align, valign: "top", wrap: !una, fit: "none", isTextBox: true,
           lineSpacing: b.lh ? PT(b.lh) : undefined
         });
       });
@@ -172,7 +202,7 @@
     return pptx;
   }
 
-  const K = { extraer, CSS_SIN_TEXTO, armar, fuente };
+  const K = { extraer, medirComoFutura, CSS_SIN_TEXTO, armar, fuente };
   if (typeof module !== "undefined" && module.exports) module.exports = K;
   else root.KEYNOTE_4S = K;
 })(typeof window !== "undefined" ? window : this);
