@@ -191,6 +191,7 @@
     <img src="assets/brand/logo-4s-trim-white.png" alt="4S">
     <h1>Nueva propuesta</h1>
     <button type="button" class="btn btn--ghost" id="b-cargar">Editar</button>
+    <button type="button" class="btn btn--ghost" id="b-keynote">Keynote</button>
     <button type="button" class="btn btn--ghost solo-escritorio" id="b-descargar">Descargar HTML</button>
     <button type="button" class="btn btn--ghost solo-movil" id="b-preview">Vista previa</button>
     <button type="button" class="btn btn--red" id="b-publicar">Guardar</button>
@@ -348,16 +349,17 @@
   </dialog>
 
   <dialog id="dlg-cargar">
-    <h2>Editar una propuesta</h2>
-    <p class="hint">Elige la propuesta: se abre el formulario completo con todo lo que tenía. Cambia lo que necesites y dale Guardar.</p>
+    <h2 id="cargar-tit">Editar una propuesta</h2>
+    <p class="hint" id="cargar-hint">Elige la propuesta: se abre el formulario completo con todo lo que tenía. Cambia lo que necesites y dale Guardar.</p>
     <label>Propuesta</label>
     <select id="cargar-lista"><option value="">Cargando lista…</option></select>
     <label>O pega el link <small>(opcional)</small></label>
     <div class="slug"><span>/</span><input type="text" id="cargar-slug" placeholder="www.4srealestatebajio.com/sanluismatehuala"></div>
-    <label class="check"><input type="checkbox" id="cargar-dup"> Usar como base para un cliente nuevo (no edita la original)</label>
+    <label class="check" id="cargar-dup-l"><input type="checkbox" id="cargar-dup"> Usar como base para un cliente nuevo (no edita la original)</label>
     <div class="estado" id="cargar-estado"></div>
     <div class="acciones">
       <button type="button" class="btn btn--line" id="cargar-cancelar">Cerrar</button>
+      <button type="button" class="btn btn--line" id="cargar-keynote">Bajar Keynote</button>
       <button type="button" class="btn btn--red" id="cargar-ok">Cargar</button>
     </div>
   </dialog>
@@ -1456,7 +1458,51 @@
     }
   }
   selC.onchange = () => { if (selC.value) document.getElementById("cargar-slug").value = selC.value; };
-  document.getElementById("b-cargar").onclick = () => { estC.textContent = ""; dlgC.showModal(); if (!listaLista) traerLista(); };
+  // Mismo diálogo para Editar y para bajar en Keynote
+  function abrirCargar(keynote) {
+    estC.textContent = "";
+    document.getElementById("cargar-tit").textContent = keynote ? "Bajar en Keynote" : "Editar una propuesta";
+    document.getElementById("cargar-hint").textContent = keynote
+      ? "Elige la propuesta: se descarga un archivo que se abre en Keynote (.pptx) con las mismas láminas del PDF y los textos editables. Tarda unos 30 segundos."
+      : "Elige la propuesta: se abre el formulario completo con todo lo que tenía. Cambia lo que necesites y dale Guardar.";
+    document.getElementById("cargar-dup-l").hidden = keynote;
+    document.getElementById("cargar-ok").hidden = keynote;
+    document.getElementById("cargar-keynote").className = `btn ${keynote ? "btn--red" : "btn--line"}`;
+    dlgC.showModal();
+    if (!listaLista) traerLista();
+  }
+  document.getElementById("b-cargar").onclick = () => abrirCargar(false);
+  document.getElementById("b-keynote").onclick = () => abrirCargar(true);
+  document.getElementById("cargar-keynote").onclick = (e) => bajarKeynote(slugDe(document.getElementById("cargar-slug").value), estC, e.currentTarget);
+
+  /* ---------- Bajar en Keynote (.pptx hecho en el servidor: /api/keynote) ---------- */
+  const esMovilK = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  async function bajarKeynote(slug, est, btn) {
+    if (!slug) { est.className = "estado err"; est.textContent = "Elige la propuesta o pega su link."; return; }
+    const texto = btn.textContent;
+    btn.disabled = true; btn.textContent = "Generando…";
+    est.className = "estado"; est.textContent = "Generando el archivo de Keynote… tarda unos 30 segundos.";
+    try {
+      const r = await fetch(`/api/keynote?p=${encodeURIComponent(slug)}`);
+      if (!r.ok) throw new Error(r.status === 404 ? "No encontré esa propuesta (si la acabas de guardar, espera un minuto)." : (await r.text()) || `Error ${r.status}`);
+      const m = (r.headers.get("Content-Disposition") || "").match(/filename\*=UTF-8''([^;]+)/);
+      const nombre = m ? decodeURIComponent(m[1]) : `propuesta-${slug}.pptx`;
+      const file = new File([await r.blob()], nombre, { type: "application/vnd.openxmlformats-officedocument.presentationml.presentation" });
+      const url = URL.createObjectURL(file);
+      setTimeout(() => URL.revokeObjectURL(url), 10 * 60000);
+      est.className = "estado ok";
+      // Celular: botón para compartir/abrir en Keynote (el navegador pide un toque nuevo para compartir)
+      if (esMovilK() && navigator.canShare && navigator.canShare({ files: [file] })) {
+        est.innerHTML = `✓ Listo: ${esc(nombre)}<br><button type="button" class="btn btn--red btn--sm" style="margin-top:10px">Abrir en Keynote / compartir</button>`;
+        est.querySelector("button").onclick = () => navigator.share({ files: [file], title: nombre }).catch(() => {});
+      } else {
+        const a = document.createElement("a"); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+        est.innerHTML = `✓ Listo: <b>${esc(nombre)}</b>. Ábrelo con Keynote (doble clic, o clic derecho → Abrir con → Keynote).<br><a href="${url}" download="${esc(nombre)}">Si no se descargó, da clic aquí</a>`;
+      }
+    } catch (e) {
+      est.className = "estado err"; est.textContent = "No se pudo generar: " + e.message;
+    } finally { btn.disabled = false; btn.textContent = texto; }
+  }
   document.getElementById("cargar-cancelar").onclick = () => dlgC.close();
   const slugDe = (v) => slugify(String(v || "").trim().replace(/[?#].*$/, "").replace(/\.html$/, "").replace(/\/+$/, "").split("/").pop());
   document.getElementById("cargar-ok").onclick = () => cargarPropuesta(slugDe(document.getElementById("cargar-slug").value), document.getElementById("cargar-dup").checked);
@@ -1539,8 +1585,10 @@
       const url = `${location.origin}${j.ruta}`;
       estP.className = "estado ok";
       estP.innerHTML = `✓ ${j.actualizada ? "Cambios guardados" : "Propuesta guardada"}. El link estará listo en ~1 minuto:<br><a href="${url}" target="_blank" rel="noopener">${url}</a>
-        <br><button type="button" class="btn btn--line btn--sm" style="margin-top:10px" id="copiar">Copiar link</button>`;
+        <br><button type="button" class="btn btn--line btn--sm" style="margin-top:10px" id="copiar">Copiar link</button>
+        <button type="button" class="btn btn--line btn--sm" style="margin-top:10px" id="pub-keynote">Bajar Keynote</button><div class="estado" id="pub-kn"></div>`;
       document.getElementById("copiar").onclick = (e) => { navigator.clipboard.writeText(url); e.target.textContent = "¡Copiado!"; };
+      document.getElementById("pub-keynote").onclick = (e) => bajarKeynote(slug, document.getElementById("pub-kn"), e.currentTarget);
       // Las imágenes ya quedaron en el repo: usar sus rutas de aquí en adelante
       mapas.filter((m) => m.src).forEach((m, i) => { m.src = d.mapas[i].img; m.nuevo = false; });
       socioFoto = d.socio.foto || ""; pintarFoto();
