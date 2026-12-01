@@ -2,7 +2,7 @@
    GET /api/keynote?p=<slug>
    Descarga la propuesta para Keynote (.pptx, que Keynote abre directo):
    las mismas láminas del PDF (16:9), con los textos editables.
-   Cada lámina = imagen de fondo sin texto + cajas de texto encima (core/keynote.js).
+   Cada lámina = imagen de fondo sin texto + tablas nativas + cajas de texto encima (core/keynote.js).
    ========================================================================== */
 const K = require("../core/keynote.js");
 const RESERVADOS = new Set(["index", "nueva", "_plantilla", "api", "core", "assets", "readme"]);
@@ -19,6 +19,7 @@ module.exports = async (req, res) => {
     const chromium = (await import("@sparticuz/chromium")).default;
     const puppeteer = (await import("puppeteer-core")).default;
     const PptxGenJS = require("pptxgenjs");
+    const JSZip = require("jszip");
     chromium.setGraphicsMode = false;
     browser = await puppeteer.launch({
       args: await puppeteer.defaultArgs({ args: chromium.args, headless: "shell" }),
@@ -52,7 +53,7 @@ module.exports = async (req, res) => {
     for (const el of els) imgs.push(Buffer.from(await foto(el, 82)));
     const armar = async () => {
       laminas.forEach((L, i) => { L.img = "image/jpeg;base64," + imgs[i].toString("base64"); });
-      return K.armar(PptxGenJS, laminas, { titulo }).write({ outputType: "nodebuffer" });
+      return K.escribir(K.armar(PptxGenJS, laminas, { titulo }), JSZip, "nodebuffer");
     };
     // Si pesa demasiado, vuelve a tomar las imágenes pesadas con más compresión hasta que el archivo quepa
     let archivo = await armar();
