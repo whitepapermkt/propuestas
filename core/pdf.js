@@ -404,7 +404,9 @@
   // 24 · Orden de trabajo (cada pago y cada mensualidad en su fila; más de 12 filas → varias láminas)
   function ordenTrabajo() {
     if (!P.pagos?.length) return "";
-    const pagos = P.pagos, porLamina = 12, paginas = [];
+    // Las mensualidades de un mismo servicio van en una fila ("3 mensualidades de $30,000.00 · Noviembre – Enero");
+    // el detalle mes a mes está en "Pagos por mes"
+    const pagos = B.agruparPagos ? B.agruparPagos(P.pagos) : P.pagos, porLamina = 12, paginas = [];
     for (let i = 0; i < pagos.length; i += porLamina) paginas.push(pagos.slice(i, i + porLamina));
     return paginas.map((filas, k) => lamina("d-tabla", `
       <div class="d-head">${titulo("De trabajo", "Orden", true)}${cliente}</div>
@@ -414,27 +416,35 @@
           <tr><td class="d-num">#${k * porLamina + i + 1}</td><td class="d-srv">${esc(p.servicio)}</td><td>${esc(p.concepto)}</td><td>${esc(p.fecha)}</td><td class="d-mxn">${p.montoTexto ? `<span class="d-mxn__txt">${esc(p.montoTexto)}</span>` : mxn(p.monto)}</td></tr>`)}
         </tbody>
       </table>
-      ${k === paginas.length - 1 ? `<div class="d-total"><span>Total</span><b>${mxn(pagos.reduce((a, p) => a + p.monto, 0))}</b></div>
+      ${k === paginas.length - 1 ? `<div class="d-total"><span>Total</span><b>${mxn(P.pagos.reduce((a, p) => a + p.monto, 0))}</b></div>
       ${P.notaPagos ? `<p class="d-legal">${esc(P.notaPagos)}</p>` : ""}` : `<p class="d-sigue">Continúa en la siguiente lámina →</p>`}
       ${pie}`)).join("");
   }
 
-  // Pagos por mes (después de la orden de trabajo): cuánto se paga en cada mes, con el detalle de los pagos
+  // Pagos por mes (después de la orden de trabajo): una tarjeta por mes, como en la web, con el monto del mes y
+  // el desglose de lo que se paga (proyecto · servicio, concepto y monto). Hasta 4 meses en una fila; más, 3 por fila
+  // y hasta 6 por lámina. Si el desglose no cabe, ajustar() reduce el texto.
   function pagosMes() {
     const meses = B.pagosPorMes ? B.pagosPorMes(P.pagos) : [];
     if (meses.length < 2) return "";
-    const filas = meses.map((m) => ({ ...m, items: m.pagos.map((p) => `${p.servicio}${p.concepto ? ` · ${p.concepto}` : ""}: ${mxn(p.monto)}`) }));
-    const paginas = trozos(filas, (f) => Math.max(58, 22 + f.items.length * 21), 440);
-    return paginas.map((grupo, k) => lamina("d-tabla", `
+    const porLamina = meses.length <= 4 ? 4 : 6, paginas = [];
+    for (let i = 0; i < meses.length; i += porLamina) paginas.push(meses.slice(i, i + porLamina));
+    const total = meses.reduce((a, m) => a + m.monto, 0);
+    return paginas.map((grupo, k) => {
+      const filas = grupo.length > 4 ? 2 : 1, cols = filas === 2 ? 3 : grupo.length, max = filas === 2 ? 4 : 7;
+      return lamina("d-tabla d-pmes", `
       <div class="d-head">${titulo("Por mes", "Pagos", true)}${cliente}</div>
-      <table class="d-tb d-tb--mes">
-        <thead><tr><th>Mes</th><th>Detalle</th><th class="r">A pagar MXN</th></tr></thead>
-        <tbody>${list(grupo, (f) => `
-          <tr><td class="d-srv">${esc(f.mes)}</td><td class="d-esp"><ul>${list(f.items, (t) => `<li>${esc(t)}</li>`)}</ul></td><td class="d-mxn">${mxn(f.monto)}</td></tr>`)}
-        </tbody>
-      </table>
-      ${k === paginas.length - 1 ? `<div class="d-total"><span>Total</span><b>${mxn(meses.reduce((a, m) => a + m.monto, 0))}</b></div>` : `<p class="d-sigue">Continúa en la siguiente lámina →</p>`}
-      ${pie}`)).join("");
+      <div class="d-pm${filas === 2 ? " d-pm--2" : ""}" style="--cols:${cols}">${list(grupo, (m) => {
+        const items = m.pagos.length > max ? m.pagos.slice(0, max - 1) : m.pagos, resto = m.pagos.length - items.length;
+        return `<div class="d-pm__card">
+          <p class="d-pm__mes">${esc(m.mes)}</p>
+          <p class="d-pm__monto">${mxn(m.monto)}</p>
+          <ul class="d-pm__items">${list(items, (p) => `<li><span>${esc(p.servicio)}</span><b>${p.montoTexto ? esc(p.montoTexto) : mxn(p.monto)}</b>${p.concepto ? `<small>${esc(p.concepto)}</small>` : ""}</li>`)}${resto ? `<li class="d-pm__mas">+ ${resto} pago${resto > 1 ? "s" : ""} más</li>` : ""}</ul>
+        </div>`;
+      })}</div>
+      ${k === paginas.length - 1 ? `<div class="d-total"><span>Total</span><b>${mxn(total)}</b></div>` : `<p class="d-sigue">Continúa en la siguiente lámina →</p>`}
+      ${pie}`);
+    }).join("");
   }
 
   function armar() {
@@ -504,6 +514,14 @@
         fs -= 0.25;
         tb.querySelectorAll(".d-esp").forEach((td) => { td.style.fontSize = fs + "px"; });
       }
+    });
+    deck.querySelectorAll(".d-pmes").forEach((sl) => {
+      const grid = sl.querySelector(".d-pm"), tot = sl.querySelector(".d-total") || sl.querySelector(".d-sigue");
+      if (!grid || !tot) return;
+      sl.style.removeProperty("--pm");
+      const tope = sl.getBoundingClientRect().top + 720 - 58;
+      let fs = 14;
+      while (tot.getBoundingClientRect().bottom > tope && fs > 10.5) { fs -= 0.5; sl.style.setProperty("--pm", fs + "px"); }
     });
     deck.querySelectorAll(".d-est").forEach((sl) => {
       const tope = sl.getBoundingClientRect().top + 720 - 58;

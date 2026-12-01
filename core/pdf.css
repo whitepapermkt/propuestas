@@ -178,7 +178,9 @@ td.d-mxn > .d-mxn__txt:only-child { font-size: 15px; color: var(--ink); margin: 
 
 /* Tablas largas repartidas en varias láminas */
 .d-sigue { text-align: right; font-weight: 600; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--gray); margin-top: 10px; }
-.d-tb--pagos td.d-srv { white-space: nowrap; }
+/* Orden de trabajo: el nombre del servicio puede ir en 2 renglones (las mensualidades agrupadas traen concepto y fechas más largos) */
+.d-tb--pagos .d-srv { width: auto; }
+.d-tb--pagos td.d-srv { white-space: normal; }
 .d-gantt--compacto tbody th.d-gantt__lbl { font-size: 12.5px; line-height: 1.1; }
 .d-gantt--compacto .d-gantt__lbl em { font-size: 20px; }
 .d-gantt--compacto .d-gantt__lbl div { gap: 8px; }
@@ -251,3 +253,21 @@ td.d-mxn > .d-mxn__txt:only-child { font-size: 15px; color: var(--ink); margin: 
 .d-tb tr.d-tb__proy span { float: right; font-weight: 500; }
 .d-tb--mes .d-srv { width: 230px; font-size: 22px !important; }
 .d-tb--mes .d-esp { font-size: 15px; }
+
+/* Pagos por mes: una tarjeta por mes (como en la web) con el desglose de lo que se paga */
+.d-pmes { --pm: 14px; }
+.d-pm { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 14px; margin-top: 4px; align-items: start; }
+.d-pm__card { background: var(--card); border-top: 4px solid var(--red); border-radius: 8px; padding: 16px 20px 16px; }
+.d-pm__mes { font-weight: 600; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--gray); }
+.d-pm__monto { font-family: "Bebas Neue", sans-serif; font-weight: 700; font-size: 46px; line-height: 1; margin-top: 6px; }
+.d-pm__items { margin-top: 12px; padding-top: 10px; border-top: 1px solid #d9d6cf; display: grid; gap: 8px; }
+.d-slide .d-pm__items li { padding-left: 0; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; font-size: var(--pm); line-height: 1.25; }
+.d-slide .d-pm__items li::before { display: none; }
+.d-pm__items b { font-weight: 600; white-space: nowrap; }
+.d-pm__items small { grid-column: 1 / -1; font-size: calc(var(--pm) - 1.5px); color: var(--gray); }
+.d-slide .d-pm__items li.d-pm__mas { display: block; color: var(--gray); font-size: calc(var(--pm) - 1px); }
+.d-pm--2 { gap: 12px; }
+.d-pm--2 .d-pm__card { padding: 12px 16px; }
+.d-pm--2 .d-pm__monto { font-size: 36px; margin-top: 4px; }
+.d-pm--2 .d-pm__items { margin-top: 8px; padding-top: 8px; gap: 6px; }
+.d-pmes .d-total { margin-top: 14px; }

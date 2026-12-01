@@ -382,7 +382,7 @@
         <h3 class="h3">Orden de trabajo</h3>
       </div>
       <div class="pagos">
-        ${list(P.pagos, (p, i) => `
+        ${list(B.agruparPagos ? B.agruparPagos(P.pagos) : P.pagos, (p, i) => `
           <div class="pago">
             <span class="pago__n">${i + 1}</span>
             <div><b>${esc(p.servicio)}</b><small>${esc(p.concepto)} · ${esc(p.fecha)}</small></div>
@@ -397,7 +397,8 @@
           <div class="pmes__item">
             <span>${esc(m.mes)}</span>
             <b>${mxn(m.monto)}</b>
-            <small>${m.pagos.length} pago${m.pagos.length > 1 ? "s" : ""}</small>
+            <ul class="pmes__det">${list(m.pagos, (p) => `
+              <li><div>${esc(p.servicio)}${p.concepto ? `<small>${esc(p.concepto)}</small>` : ""}</div><em>${p.montoTexto ? esc(p.montoTexto) : mxn(p.monto)}</em></li>`)}</ul>
           </div>`)}</div>
       </div>` : ""}
       <p class="fine">${esc(P.notaPagos)}</p>
