@@ -6,8 +6,8 @@
    ========================================================================== */
 const K = require("../core/keynote.js");
 const RESERVADOS = new Set(["index", "nueva", "_plantilla", "api", "core", "assets", "readme"]);
-// Vercel corta respuestas de más de 4.5 MB: las imágenes se comprimen hasta caber
-const LIMITE_IMAGENES = 4.0 * 1024 * 1024;
+// Vercel corta respuestas de más de 4.5 MB: las imágenes se comprimen hasta que el archivo quede debajo de ~4.2 MB
+const LIMITE_ARCHIVO = 4.2 * 1024 * 1024;
 
 module.exports = async (req, res) => {
   const slug = String((req.query && req.query.p) || "");
@@ -50,13 +50,17 @@ module.exports = async (req, res) => {
     const foto = (el, q) => el.screenshot({ type: "jpeg", quality: q });
     const imgs = [];
     for (const el of els) imgs.push(Buffer.from(await foto(el, 82)));
-    // Si pesa demasiado, vuelve a tomar las imágenes pesadas con más compresión
-    for (let q = 68; q >= 40 && imgs.reduce((a, b) => a + b.length, 0) > LIMITE_IMAGENES; q -= 14)
-      for (let i = 0; i < els.length; i++) if (imgs[i].length > 120000) imgs[i] = Buffer.from(await foto(els[i], q));
-
-    laminas.forEach((L, i) => { L.img = "image/jpeg;base64," + imgs[i].toString("base64"); });
-    const pptx = K.armar(PptxGenJS, laminas, { titulo });
-    const archivo = await pptx.write({ outputType: "nodebuffer" });
+    const armar = async () => {
+      laminas.forEach((L, i) => { L.img = "image/jpeg;base64," + imgs[i].toString("base64"); });
+      return K.armar(PptxGenJS, laminas, { titulo }).write({ outputType: "nodebuffer" });
+    };
+    // Si pesa demasiado, vuelve a tomar las imágenes pesadas con más compresión hasta que el archivo quepa
+    let archivo = await armar();
+    for (let q = 68; q >= 40 && archivo.length > LIMITE_ARCHIVO; q -= 14) {
+      for (let i = 0; i < els.length; i++) if (imgs[i].length > 80000) imgs[i] = Buffer.from(await foto(els[i], q));
+      archivo = await armar();
+    }
+    if (archivo.length > 4.6 * 1024 * 1024) throw new Error("la propuesta tiene demasiadas láminas con fotos para un solo archivo.");
 
     const nombre = `${titulo.replace(/[\\/:*?"<>|]+/g, " ").trim()}.pptx`;
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.presentationml.presentation");
