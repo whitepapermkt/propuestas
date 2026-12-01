@@ -646,6 +646,16 @@ h5 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-wei
 .pmes__item span { display: block; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--gray); }
 .pmes__item b { display: block; font-family: var(--display); font-weight: 400; font-size: 32px; margin-top: 6px; line-height: 1; }
 .pmes__item small { display: block; margin-top: 6px; font-size: 12px; color: var(--gray); }
+/* Tarjeta del mes: el desglose se abre al dar clic (en el PDF/Keynote va siempre abierto) */
+.pmes__item summary { list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pmes__item summary::-webkit-details-marker { display: none; }
+.pmes__item summary:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; border-radius: 6px; }
+.pmes__ver u { text-decoration: none; color: var(--red); font-weight: 600; }
+.pmes__ver u::after { content: " ▾"; display: inline-block; transition: transform .2s; }
+.pmes__ver u + u, .pmes__item[open] .pmes__ver u:first-child { display: none; }
+.pmes__item[open] .pmes__ver u + u { display: inline; }
+.pmes__item[open] .pmes__ver u + u::after { transform: rotate(180deg); }
+.pmes__item summary:hover b { color: var(--red); }
 /* Desglose del mes: qué se paga (proyecto · servicio, concepto) y cuánto */
 .pmes__det { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); display: grid; gap: 10px; }
 .pmes__det li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; line-height: 1.3; }

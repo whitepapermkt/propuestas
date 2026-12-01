@@ -394,12 +394,15 @@
       <div class="pmes">
         <h4 class="h4">Pagos por mes</h4>
         <div class="pmes__grid">${list(porMes, (m) => `
-          <div class="pmes__item">
-            <span>${esc(m.mes)}</span>
-            <b>${mxn(m.monto)}</b>
+          <details class="pmes__item">
+            <summary>
+              <span>${esc(m.mes)}</span>
+              <b>${mxn(m.monto)}</b>
+              <small class="pmes__ver">${m.pagos.length} pago${m.pagos.length > 1 ? "s" : ""} · <u>Ver detalle</u><u>Ocultar detalle</u></small>
+            </summary>
             <ul class="pmes__det">${list(m.pagos, (p) => `
               <li><div>${esc(p.servicio)}${p.concepto ? `<small>${esc(p.concepto)}</small>` : ""}</div><em>${p.montoTexto ? esc(p.montoTexto) : mxn(p.monto)}</em></li>`)}</ul>
-          </div>`)}</div>
+          </details>`)}</div>
       </div>` : ""}
       <p class="fine">${esc(P.notaPagos)}</p>
     </div>
