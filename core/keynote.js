@@ -28,6 +28,25 @@
     const mayus = (t, tt) => (tt === "uppercase" ? t.toLocaleUpperCase("es") : tt === "lowercase" ? t.toLocaleLowerCase("es")
       : tt === "capitalize" ? t.replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("es")) : t);
 
+    // Distancia del borde superior del texto a su línea base, por fuente y tamaño. Se mide en un elemento de
+    // prueba aparte (al final del deck, fuera de las láminas) para no insertar nada junto a los textos.
+    const ascensos = new Map();
+    const ascenso = (cs) => {
+      const k = [cs.fontFamily, cs.fontSize, cs.fontWeight, cs.fontStyle].join("|");
+      if (!ascensos.has(k)) {
+        const t = document.createElement("div");
+        t.style.cssText = "position:absolute;left:-9999px;top:0;white-space:nowrap;line-height:normal;margin:0;padding:0";
+        Object.assign(t.style, { fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, fontStyle: cs.fontStyle });
+        const tx = document.createTextNode("Hxg"), pr = document.createElement("div");
+        pr.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline;margin:0;padding:0";
+        t.append(tx, pr); deck.appendChild(t);
+        const rg = document.createRange(); rg.selectNodeContents(tx);
+        ascensos.set(k, pr.getBoundingClientRect().top - rg.getClientRects()[0].top);
+        t.remove();
+      }
+      return ascensos.get(k);
+    };
+
     return [...deck.querySelectorAll(":scope > .d-slide")].map((sl) => {
       const R = sl.getBoundingClientRect();
       // Textos que no se pueden pasar a una caja normal (girados, verticales, gigantes decorativos, SVG): se quedan en la imagen
@@ -38,7 +57,7 @@
         }
         return !!el.closest("svg") || px(getComputedStyle(el).fontSize) > 200;
       };
-      const bloques = new Map(), orden = [], nodos = [];
+      const bloques = new Map(), orden = [], marcar = [];
       const tw = document.createTreeWalker(sl, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
       for (let n = tw.nextNode(); n; n = tw.nextNode()) {
         if (n.nodeType === 1) {
@@ -52,14 +71,16 @@
         }
         if (!n.nodeValue.trim()) continue;
         const el = n.parentElement;
-        if (!el || fijo(el)) continue;
+        if (!el) continue;
+        if (fijo(el)) continue; // se queda visible en la imagen
         if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
         const cs = getComputedStyle(el);
         const rg = document.createRange(); rg.selectNodeContents(n);
         const rects = [...rg.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5);
         if (!rects.length) continue;
         let b = el; while (b !== sl && !esBloque(b)) b = b.parentElement;
-        if (!bloques.has(b)) { bloques.set(b, { el: b, runs: [], rects: [], primero: n }); orden.push(b); }
+        // Línea base de la primera línea = arriba del texto + ascenso de su fuente
+        if (!bloques.has(b)) { bloques.set(b, { el: b, runs: [], rects: [], base: rects[0].top + ascenso(cs) }); orden.push(b); }
         const blq = bloques.get(b);
         let t = n.nodeValue;
         if (!/pre/.test(cs.whiteSpace)) t = t.replace(/\s+/g, " ");
@@ -76,7 +97,7 @@
         blq.rects.push(...rects);
         // Texto directo de un contenedor flex/grid: se acomoda por su propio rectángulo, no por el del contenedor
         if (el === b && /flex|grid/.test(cs.display)) blq.anon = true;
-        nodos.push(n);
+        marcar.push(el);
       }
 
       const textos = orden.map((b) => {
@@ -103,27 +124,27 @@
         // Una sola línea, sin cortes o texto suelto en flex/grid: la caja se ajusta al texto (con holgura al armar)
         const libre = blq.anon || lineas === 1 || runs.every((r) => r.nowrap) || cr - cl < 4;
         const l = libre ? U.l : Math.min(cl, U.l), r = libre ? U.r : Math.max(cr, U.r);
-        // Línea base de la primera línea (para alinear el texto igual que en la lámina)
-        const probe = document.createElement("span");
-        probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline;padding:0;margin:0;border:0";
-        blq.primero.parentNode.insertBefore(probe, blq.primero);
-        const base = probe.getBoundingClientRect().top;
-        probe.remove();
         const al = bcs.textAlign;
+        let align = /center/.test(al) ? "center" : /right|end/.test(al) ? "right" : /justify/.test(al) ? "justify" : "left";
+        // Texto suelto centrado por flex/grid (p. ej. el número dentro del círculo): se centra también en Keynote
+        if (blq.anon && lineas === 1) {
+          const cc = (cl + cr) / 2, uc = (U.l + U.r) / 2;
+          align = Math.abs(uc - cc) < 3 ? "center" : Math.abs(U.r - cr) < 3 ? "right" : "left";
+        }
+        // Pastilla/etiqueta con fondo o borde ajustada a su texto (p. ej. "Entregable: …"): centrado, para que si la
+        // Futura de Keynote sale un poco más ancha crezca parejo hacia los dos lados y no se salga por uno
+        const fondo = (color(bcs.backgroundColor) || { a: 0 }).a > 0.05 || px(bcs.borderLeftWidth) > 0;
+        if (!blq.anon && lineas === 1 && fondo && Math.abs((cr - cl) - (U.r - U.l)) < 3) align = "center";
         return {
-          x: l - R.left, y: U.t - R.top, w: r - l, h: U.b - U.t, base: base - R.top, libre, lineas,
-          align: /center/.test(al) ? "center" : /right|end/.test(al) ? "right" : /justify/.test(al) ? "justify" : "left",
+          x: l - R.left, y: U.t - R.top, w: r - l, h: U.b - U.t, base: blq.base - R.top, libre, lineas, align,
           lh: bcs.lineHeight === "normal" ? null : px(bcs.lineHeight),
           runs
         };
       }).filter(Boolean);
 
-      // Oculta los textos que pasaron a cajas (la imagen de fondo queda sin ellos)
-      nodos.forEach((n) => {
-        const s = document.createElement("span");
-        s.setAttribute("data-kt", "");
-        n.parentNode.insertBefore(s, n); s.appendChild(n);
-      });
+      // Marca (un atributo no mueve nada) los elementos con texto extraído, para ocultarlos en la imagen de fondo.
+      // Al final: si se marcaran durante la lectura, los hijos heredarían el relleno transparente antes de leerse.
+      marcar.forEach((el) => el.setAttribute("data-kx", ""));
       return { textos };
     });
   }
@@ -147,8 +168,9 @@
     return "jost";
   }
 
-  // Estilo que deja invisibles los textos marcados (sin mover nada)
-  const CSS_SIN_TEXTO = "[data-kt]{color:transparent!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke:0 transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}";
+  // Imagen de fondo sin texto: en los elementos marcados solo se vuelve transparente el relleno/contorno de las
+  // letras (no "color", para no borrar viñetas ni bordes que usan currentColor). Nada se agrega ni se mueve.
+  const CSS_SIN_TEXTO = "[data-kx]{-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}";
 
   /* ---------- 2) Armar el .pptx ---------- */
   // Fuentes del deck: Futura y Bebas Neue. "Futura" en Keynote toma la Futura Book del equipo si está instalada
@@ -164,14 +186,12 @@
     pptx.author = "4S Real Estate"; pptx.company = "4S Real Estate";
     if (opts.titulo) pptx.title = opts.titulo;
     const IN = (v) => +(v / 96).toFixed(4), PT = (v) => +(v * 0.75).toFixed(2);
-    // Posición vertical por la línea base de la primera línea (no depende de la fuente con que se midió):
-    // en Keynote la línea base queda a ≈ ASC × tamaño debajo del borde de la caja (medido en Keynote)
-    const ASC = { bebas: 0.757, futuraB: 0.966, futura: 0.976 };
-    const ajusteY = opts.ajusteY || ((b) => {
-      const r = b.runs.reduce((a, x) => (x.size > a.size ? x : a), b.runs[0]);
-      const k = /bebas/i.test(r.fam) ? ASC.bebas : r.peso >= 550 ? ASC.futuraB : ASC.futura;
-      return b.base != null ? b.base - k * r.size : b.y;
-    });
+    // Interlineado exacto de cada caja (el de la lámina; si es "normal", el alto del renglón medido)
+    const interlineado = (b) => b.lh || (b.lineas === 1 ? b.h : 1.2 * Math.max(...b.runs.map((r) => r.size)));
+    // Posición vertical por la línea base de la primera línea (no depende de la fuente con que se midió).
+    // Medido en Keynote: con interlineado exacto S, la primera línea base queda a 0.795 × S del borde de la caja
+    // (igual en Futura y Bebas, cualquier tamaño; error < 1 px).
+    const ajusteY = opts.ajusteY || ((b) => (b.base != null ? b.base - 0.795 * interlineado(b) : b.y));
 
     laminas.forEach((L) => {
       const s = pptx.addSlide();
@@ -195,7 +215,7 @@
         s.addText(runs, {
           x: IN(x), y: IN(ajusteY(b)), w: IN(b.w + extra), h: IN(Math.max(b.h, 8)),
           margin: 0, align: b.align, valign: "top", wrap: !una, fit: "none", isTextBox: true,
-          lineSpacing: b.lh ? PT(b.lh) : undefined
+          lineSpacing: PT(interlineado(b))
         });
       });
     });
