@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1011">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Propuesta Estratégica · ATLAS DESARROLLOS · 4S Real Estate</title>
+  <link rel="icon" href="assets/brand/isotipo-4s-trim-black.png">
+  <link rel="preload" href="assets/fonts/BebasNeue-Regular.otf" as="font" type="font/otf" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="core/styles.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- =====================================================================
+       DATOS DE LA PROPUESTA · lo único que cambia por cliente
+       ===================================================================== -->
+  <script id="datos-propuesta">
+  window.PROPUESTA = {
+    "cliente": "ATLAS DESARROLLOS",
+    "proyecto": "MERCADO QRO / MTY / CHI",
+    "ciudad": "",
+    "fecha": "Noviembre 2026",
+    "vigencia": "30 días naturales a partir de su envío",
+    "tipo": "vivienda-horizontal",
+    "resumen": "",
+    "objetivos": [],
+    "giros": [
+      "Vivienda Vertical",
+      "Vivienda Horizontal"
+    ],
+    "mapas": [],
+    "proyectos": [
+      {
+        "nombre": "MERCADO QUERÉTARO",
+        "ciudad": "QUERÉTARO",
+        "giros": [
+          "Vivienda Vertical",
+          "Vivienda Horizontal"
+        ]
+      },
+      {
+        "nombre": "MERCADO MONTERREY",
+        "ciudad": "GARCÍA, APODACA, MTY",
+        "giros": [
+          "Vivienda Vertical",
+          "Vivienda Horizontal"
+        ]
+      },
+      {
+        "nombre": "MERCADO CHIHUAHUA",
+        "ciudad": "CHIHUAHUA",
+        "giros": [
+          "Vivienda Vertical",
+          "Vivienda Horizontal"
+        ]
+      }
+    ],
+    "descuento": {
+      "concepto": "Descuento por paquete",
+      "monto": 120000
+    },
+    "servicios": [
+      {
+        "id": "estudio-mercado",
+        "variante": "vivienda-horizontal",
+        "variantes": [
+          "vivienda-horizontal",
+          "vivienda-vertical"
+        ],
+        "semanas": 4,
+        "inversion": 120000,
+        "alcances": [
+          {
+            "id": "oferta",
+            "corto": "Oferta",
+            "titulo": "1.1 Estudio de Oferta · Alcance vivienda horizontal",
+            "entregable": "Reporte PDF",
+            "grupos": [
+              {
+                "titulo": "Análisis de oferta",
+                "items": [
+                  "Análisis de plaza e infraestructura.",
+                  "Análisis demográfico de la zona.",
+                  "Análisis de variables clave (número de unidades, segmento, rango, stock, ritmo de venta).",
+                  "Análisis de proyectos en venta y renta.",
+                  "Tipo de comprador, cliente potencial.",
+                  "Comparativa de inventarios y tipos de entrega."
+                ]
+              },
+              {
+                "titulo": "Benchmark",
+                "items": [
+                  "Validación de zona / ubicación: determinamos el NSE de la zona y el número de personas en el polígono de influencia.",
+                  "Unidades / m² totales y ocupación: información actualizada constantemente de las unidades y los m² totales de vivienda, así como los niveles de venta de los proyectos del giro.",
+                  "Precios de referencia de la zona: presentamos los precios totales o por m² de venta/renta de los competidores de interés."
+                ]
+              },
+              {
+                "titulo": "Big Data",
+                "items": [
+                  "Mapa de la zona de influencia primaria publicadas online.",
+                  "Análisis de rango de metraje y precio.",
+                  "Comparativa de oferta formal y oferta informal."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "demanda",
+            "corto": "Demanda",
+            "titulo": "1.2 Estudio de Demanda · Alcance vivienda horizontal",
+            "entregable": "Reporte PDF",
+            "nota": "Se realiza la estimación de demanda para cada uno de los giros analizados.",
+            "grupos": [
+              {
+                "titulo": "Estimación",
+                "items": [
+                  "Determinación de la capacidad de mercado de la zona (vivienda horizontal).",
+                  "Determinación de giros generales y enfoque del proyecto.",
+                  "Determinación general de metros cuadrados por enfoque."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "oferta-vivienda-vertical",
+            "corto": "Oferta",
+            "titulo": "1.3 Estudio de Oferta · Alcance vivienda vertical",
+            "entregable": "Reporte PDF",
+            "grupos": [
+              {
+                "titulo": "Análisis de oferta",
+                "items": [
+                  "Análisis de plaza e infraestructura.",
+                  "Análisis demográfico de la zona.",
+                  "Análisis de variables clave (número de unidades, segmento, rango, stock, ritmo de venta).",
+                  "Análisis de proyectos en venta y renta.",
+                  "Tipo de comprador, cliente potencial.",
+                  "Comparativa de inventarios y tipos de entrega."
+                ]
+              },
+              {
+                "titulo": "Benchmark",
+                "items": [
+                  "Validación de zona / ubicación: determinamos el NSE de la zona y el número de personas en el polígono de influencia.",
+                  "Unidades / m² totales y ocupación: información actualizada constantemente de las unidades y los m² totales de departamentos, así como los niveles de venta y renta de los proyectos del giro.",
+                  "Precios de referencia de la zona: presentamos los precios totales o por m² de venta/renta de los competidores de interés."
+                ]
+              },
+              {
+                "titulo": "Big Data",
+                "items": [
+                  "Mapa de la zona de influencia primaria publicadas online.",
+                  "Análisis de rango de metraje y precio.",
+                  "Comparativa de oferta formal y oferta informal."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "demanda-vivienda-vertical",
+            "corto": "Demanda",
+            "titulo": "1.4 Estudio de Demanda · Alcance vivienda vertical",
+            "entregable": "Reporte PDF",
+            "nota": "Se realiza la estimación de demanda para cada uno de los giros analizados.",
+            "grupos": [
+              {
+                "titulo": "Estimación",
+                "items": [
+                  "Determinación de la capacidad de mercado de la zona (vivienda vertical).",
+                  "Determinación de giros generales y enfoque del proyecto.",
+                  "Determinación general de metros cuadrados por enfoque."
+                ]
+              }
+            ]
+          }
+        ],
+        "especificaciones": [
+          "Análisis histórico de la evolución de la vivienda en tamaños, precios, preferencias de mercado y desplazamiento."
+        ],
+        "inicio": 1,
+        "proyecto": 0
+      },
+      {
+        "id": "estudio-mercado",
+        "variante": "vivienda-horizontal",
+        "variantes": [
+          "vivienda-horizontal",
+          "vivienda-vertical"
+        ],
+        "semanas": 4,
+        "inversion": 120000,
+        "alcances": [
+          {
+            "id": "oferta",
+            "corto": "Oferta",
+            "titulo": "1.1 Estudio de Oferta · Alcance vivienda horizontal",
+            "entregable": "Reporte PDF",
+            "grupos": [
+              {
+                "titulo": "Análisis de oferta",
+                "items": [
+                  "Análisis de plaza e infraestructura.",
+                  "Análisis demográfico de la zona.",
+                  "Análisis de variables clave (número de unidades, segmento, rango, stock, ritmo de venta).",
+                  "Análisis de proyectos en venta y renta.",
+                  "Tipo de comprador, cliente potencial.",
+                  "Comparativa de inventarios y tipos de entrega."
+                ]
+              },
+              {
+                "titulo": "Benchmark",
+                "items": [
+                  "Validación de zona / ubicación: determinamos el NSE de la zona y el número de personas en el polígono de influencia.",
+                  "Unidades / m² totales y ocupación: información actualizada constantemente de las unidades y los m² totales de vivienda, así como los niveles de venta de los proyectos del giro.",
+                  "Precios de referencia de la zona: presentamos los precios totales o por m² de venta/renta de los competidores de interés."
+                ]
+              },
+              {
+                "titulo": "Big Data",
+                "items": [
+                  "Mapa de la zona de influencia primaria publicadas online.",
+                  "Análisis de rango de metraje y precio.",
+                  "Comparativa de oferta formal y oferta informal."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "demanda",
+            "corto": "Demanda",
+            "titulo": "1.2 Estudio de Demanda · Alcance vivienda horizontal",
+            "entregable": "Reporte PDF",
+            "nota": "Se realiza la estimación de demanda para cada uno de los giros analizados.",
+            "grupos": [
+              {
+                "titulo": "Estimación",
+                "items": [
+                  "Determinación de la capacidad de mercado de la zona (vivienda horizontal).",
+                  "Determinación de giros generales y enfoque del proyecto.",
+                  "Determinación general de metros cuadrados por enfoque."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "oferta-vivienda-vertical",
+            "corto": "Oferta",
+            "titulo": "1.3 Estudio de Oferta · Alcance vivienda vertical",
+            "entregable": "Reporte PDF",
+            "grupos": [
+              {
+                "titulo": "Análisis de oferta",
+                "items": [
+                  "Análisis de plaza e infraestructura.",
+                  "Análisis demográfico de la zona.",
+                  "Análisis de variables clave (número de unidades, segmento, rango, stock, ritmo de venta).",
+                  "Análisis de proyectos en venta y renta.",
+                  "Tipo de comprador, cliente potencial.",
+                  "Comparativa de inventarios y tipos de entrega."
+                ]
+              },
+              {
+                "titulo": "Benchmark",
+                "items": [
+                  "Validación de zona / ubicación: determinamos el NSE de la zona y el número de personas en el polígono de influencia.",
+                  "Unidades / m² totales y ocupación: información actualizada constantemente de las unidades y los m² totales de departamentos, así como los niveles de venta y renta de los proyectos del giro.",
+                  "Precios de referencia de la zona: presentamos los precios totales o por m² de venta/renta de los competidores de interés."
+                ]
+              },
+              {
+                "titulo": "Big Data",
+                "items": [
+                  "Mapa de la zona de influencia primaria publicadas online.",
+                  "Análisis de rango de metraje y precio.",
+                  "Comparativa de oferta formal y oferta informal."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "demanda-vivienda-vertical",
+            "corto": "Demanda",
+            "titulo": "1.4 Estudio de Demanda · Alcance vivienda vertical",
+            "entregable": "Reporte PDF",
+            "nota": "Se realiza la estimación de demanda para cada uno de los giros analizados.",
+            "grupos": [
+              {
+                "titulo": "Estimación",
+                "items": [
+                  "Determinación de la capacidad de mercado de la zona (vivienda vertical).",
+                  "Determinación de giros generales y enfoque del proyecto.",
+                  "Determinación general de metros cuadrados por enfoque."
+                ]
+              }
+            ]
+          }
+        ],
+        "especificaciones": [
+          "Análisis histórico de la evolución de la vivienda en tamaños, precios, preferencias de mercado y desplazamiento."
+        ],
+        "inicio": 1,
+        "proyecto": 1
+      },
+      {
+        "id": "estudio-mercado",
+        "variante": "vivienda-horizontal",
+        "variantes": [
+          "vivienda-horizontal",
+          "vivienda-vertical"
+        ],
+        "semanas": 4,
+        "inversion": 120000,
+        "alcances": [
+          {
+            "id": "oferta",
+            "corto": "Oferta",
+            "titulo": "1.1 Estudio de Oferta · Alcance vivienda horizontal",
+            "entregable": "Reporte PDF",
+            "grupos": [
+              {
+                "titulo": "Análisis de oferta",
+                "items": [
+                  "Análisis de plaza e infraestructura.",
+                  "Análisis demográfico de la zona.",
+                  "Análisis de variables clave (número de unidades, segmento, rango, stock, ritmo de venta).",
+                  "Análisis de proyectos en venta y renta.",
+                  "Tipo de comprador, cliente potencial.",
+                  "Comparativa de inventarios y tipos de entrega."
+                ]
+              },
+              {
+                "titulo": "Benchmark",
+                "items": [
+                  "Validación de zona / ubicación: determinamos el NSE de la zona y el número de personas en el polígono de influencia.",
+                  "Unidades / m² totales y ocupación: información actualizada constantemente de las unidades y los m² totales de vivienda, así como los niveles de venta de los proyectos del giro.",
+                  "Precios de referencia de la zona: presentamos los precios totales o por m² de venta/renta de los competidores de interés."
+                ]
+              },
+              {
+                "titulo": "Big Data",
+                "items": [
+                  "Mapa de la zona de influencia primaria publicadas online.",
+                  "Análisis de rango de metraje y precio.",
+                  "Comparativa de oferta formal y oferta informal."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "demanda",
+            "corto": "Demanda",
+            "titulo": "1.2 Estudio de Demanda · Alcance vivienda horizontal",
+            "entregable": "Reporte PDF",
+            "nota": "Se realiza la estimación de demanda para cada uno de los giros analizados.",
+            "grupos": [
+              {
+                "titulo": "Estimación",
+                "items": [
+                  "Determinación de la capacidad de mercado de la zona (vivienda horizontal).",
+                  "Determinación de giros generales y enfoque del proyecto.",
+                  "Determinación general de metros cuadrados por enfoque."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "oferta-vivienda-vertical",
+            "corto": "Oferta",
+            "titulo": "1.3 Estudio de Oferta · Alcance vivienda vertical",
+            "entregable": "Reporte PDF",
+            "grupos": [
+              {
+                "titulo": "Análisis de oferta",
+                "items": [
+                  "Análisis de plaza e infraestructura.",
+                  "Análisis demográfico de la zona.",
+                  "Análisis de variables clave (número de unidades, segmento, rango, stock, ritmo de venta).",
+                  "Análisis de proyectos en venta y renta.",
+                  "Tipo de comprador, cliente potencial.",
+                  "Comparativa de inventarios y tipos de entrega."
+                ]
+              },
+              {
+                "titulo": "Benchmark",
+                "items": [
+                  "Validación de zona / ubicación: determinamos el NSE de la zona y el número de personas en el polígono de influencia.",
+                  "Unidades / m² totales y ocupación: información actualizada constantemente de las unidades y los m² totales de departamentos, así como los niveles de venta y renta de los proyectos del giro.",
+                  "Precios de referencia de la zona: presentamos los precios totales o por m² de venta/renta de los competidores de interés."
+                ]
+              },
+              {
+                "titulo": "Big Data",
+                "items": [
+                  "Mapa de la zona de influencia primaria publicadas online.",
+                  "Análisis de rango de metraje y precio.",
+                  "Comparativa de oferta formal y oferta informal."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "demanda-vivienda-vertical",
+            "corto": "Demanda",
+            "titulo": "1.4 Estudio de Demanda · Alcance vivienda vertical",
+            "entregable": "Reporte PDF",
+            "nota": "Se realiza la estimación de demanda para cada uno de los giros analizados.",
+            "grupos": [
+              {
+                "titulo": "Estimación",
+                "items": [
+                  "Determinación de la capacidad de mercado de la zona (vivienda vertical).",
+                  "Determinación de giros generales y enfoque del proyecto.",
+                  "Determinación general de metros cuadrados por enfoque."
+                ]
+              }
+            ]
+          }
+        ],
+        "especificaciones": [
+          "Análisis histórico de la evolución de la vivienda en tamaños, precios, preferencias de mercado y desplazamiento."
+        ],
+        "inicio": 1,
+        "proyecto": 2
+      }
+    ],
+    "cronograma": {
+      "meses": [
+        {
+          "nombre": "Noviembre",
+          "semanas": 4
+        },
+        {
+          "nombre": "Diciembre",
+          "semanas": 4
+        }
+      ],
+      "filas": [
+        {
+          "n": 1,
+          "nombre": "MERCADO QUERÉTARO · Estudio de Mercado",
+          "desde": 3,
+          "hasta": 6,
+          "tipo": "trabajo"
+        },
+        {
+          "n": 1,
+          "nombre": "Presentación MERCADO QUERÉTARO · Estudio de Mercado",
+          "desde": 7,
+          "hasta": 7,
+          "tipo": "hito"
+        },
+        {
+          "n": 2,
+          "nombre": "MERCADO MONTERREY · Estudio de Mercado",
+          "desde": 3,
+          "hasta": 6,
+          "tipo": "trabajo"
+        },
+        {
+          "n": 2,
+          "nombre": "Presentación MERCADO MONTERREY · Estudio de Mercado",
+          "desde": 7,
+          "hasta": 7,
+          "tipo": "hito"
+        },
+        {
+          "n": 3,
+          "nombre": "MERCADO CHIHUAHUA · Estudio de Mercado",
+          "desde": 3,
+          "hasta": 6,
+          "tipo": "trabajo"
+        },
+        {
+          "n": 3,
+          "nombre": "Presentación MERCADO CHIHUAHUA · Estudio de Mercado",
+          "desde": 7,
+          "hasta": 7,
+          "tipo": "hito"
+        }
+      ],
+      "nota": "Los tiempos son estimados y pueden cambiar. 4S Real Estate vigila la ruta crítica y notifica por escrito cualquier cambio que afecte los entregables."
+    },
+    "pagos": [
+      {
+        "servicio": "MERCADO QUERÉTARO · Estudio de Mercado",
+        "concepto": "Anticipo 50%",
+        "fecha": "Noviembre",
+        "monto": 40000
+      },
+      {
+        "servicio": "MERCADO MONTERREY · Estudio de Mercado",
+        "concepto": "Anticipo 50%",
+        "fecha": "Noviembre",
+        "monto": 40000
+      },
+      {
+        "servicio": "MERCADO CHIHUAHUA · Estudio de Mercado",
+        "concepto": "Anticipo 50%",
+        "fecha": "Noviembre",
+        "monto": 40000
+      },
+      {
+        "servicio": "MERCADO QUERÉTARO · Estudio de Mercado",
+        "concepto": "Finiquito 50%",
+        "fecha": "Diciembre",
+        "monto": 40000
+      },
+      {
+        "servicio": "MERCADO MONTERREY · Estudio de Mercado",
+        "concepto": "Finiquito 50%",
+        "fecha": "Diciembre",
+        "monto": 40000
+      },
+      {
+        "servicio": "MERCADO CHIHUAHUA · Estudio de Mercado",
+        "concepto": "Finiquito 50%",
+        "fecha": "Diciembre",
+        "monto": 40000
+      }
+    ],
+    "notaPagos": "Todos los costos están en MXN. No incluyen impuestos en caso de aplicar.",
+    "socio": {
+      "nombre": "Carlos del Valle",
+      "puesto": "Socio Regional Bajío",
+      "foto": "assets/socios/carlos-del-valle.jpg",
+      "email": "carlos.delvalle@4srealestate.com",
+      "telefono": "81 1289 7831",
+      "whatsapp": "528112897831"
+    },
+    "_form": {
+      "mesInicio": 10,
+      "anio": 2026,
+      "semanaInicio": 4,
+      "esquemaPago": "50-50",
+      "inicios": {
+        "estudio-mercado": 1
+      }
+    }
+  };
+  </script>
+
+  <script src="core/4s-base.js"></script>
+  <script src="core/render.js"></script>
+</body>
+</html>
