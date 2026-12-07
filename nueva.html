@@ -382,6 +382,9 @@
   const multiOn = () => $("multi").checked && proyectos.length > 0;
   let socioFoto = "assets/socios/carlos-del-valle.jpg";        // data URL (nueva) o ruta (existente)            // { titulo, pie, src, nuevo }
   let slugManual = false;
+  // Propuesta que se está editando en esta pestaña (abierta con Editar o ya guardada): solo esa se puede actualizar sin preguntar
+  let origen = null;
+  const claveP = () => slugify(`${$("cliente").value} ${$("proyecto").value}`);
   let plantilla = "";
 
   /* ---------- Inicializar campos ---------- */
@@ -1520,7 +1523,8 @@
       $("notas").value = "";
       slugManual = !dup;
       if (dup) { $("cliente").value = ""; $("proyecto").value = ""; mapas = []; pintarMapas(); }
-      else { $("slug").value = slug; document.getElementById("pub-sobre").checked = true; }
+      else $("slug").value = slug;
+      origen = dup ? null : { slug, nombre: claveP() };
       actualizar();
       dlgC.close();
       return true;
@@ -1550,6 +1554,8 @@
     estP.className = faltan.length ? "estado err" : "estado";
     estP.textContent = faltan.length ? "Falta: " + faltan.join(", ") + "." : "";
     bOk.disabled = !!faltan.length;
+    // Candado: si cambió el cliente, el proyecto o el link, "Sobrescribir" se desmarca y el servidor no reemplaza nada
+    document.getElementById("pub-sobre").checked = !!origen && origen.slug === $("slug").value && origen.nombre === claveP();
     document.getElementById("pub-link").innerHTML = `Se guardará en <b>${esc(location.host)}/${esc($("slug").value)}</b>`;
     dlgP.showModal();
   };
@@ -1581,6 +1587,20 @@
         body: JSON.stringify({ password: document.getElementById("pub-pass").value, slug, sobrescribir: document.getElementById("pub-sobre").checked, data: d, archivos })
       });
       const j = await r.json().catch(() => ({ error: `Error ${r.status}` }));
+      if (r.status === 409) {
+        const nuevo = claveP();
+        estP.className = "estado err";
+        estP.innerHTML = `No se guardó, para no reemplazar la propuesta que ya existe en <b>/${esc(slug)}</b>.<br>Si es otra propuesta, guárdala con otro link. Si es la misma, marca "Sobrescribir" y dale Guardar.
+          ${nuevo && nuevo !== slug ? `<br><button type="button" class="btn btn--line btn--sm" style="margin-top:10px;white-space:normal" id="pub-otro">Guardar como nueva: /${esc(nuevo)}</button>` : ""}`;
+        const b = document.getElementById("pub-otro");
+        if (b) b.onclick = () => {
+          $("slug").value = nuevo; slugManual = true; actualizar();
+          document.getElementById("pub-sobre").checked = false;
+          document.getElementById("pub-link").innerHTML = `Se guardará en <b>${esc(location.host)}/${esc(nuevo)}</b>`;
+          bOk.click();
+        };
+        return;
+      }
       if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
       const url = `${location.origin}${j.ruta}`;
       estP.className = "estado ok";
@@ -1592,8 +1612,9 @@
       // Las imágenes ya quedaron en el repo: usar sus rutas de aquí en adelante
       mapas.filter((m) => m.src).forEach((m, i) => { m.src = d.mapas[i].img; m.nuevo = false; });
       socioFoto = d.socio.foto || ""; pintarFoto();
-      document.getElementById("pub-sobre").checked = true;
       slugManual = true;
+      origen = { slug, nombre: claveP() };
+      document.getElementById("pub-sobre").checked = true;
     } catch (e) {
       estP.className = "estado err"; estP.textContent = e.message;
     } finally { bOk.disabled = false; }
