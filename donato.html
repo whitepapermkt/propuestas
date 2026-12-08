@@ -42,7 +42,18 @@
       "Comecial",
       "Hotel"
     ],
-    "mapas": [],
+    "mapas": [
+      {
+        "titulo": "Zona",
+        "img": "assets/clientes/donato/imagen-1-mxe38vbm.jpg",
+        "pie": "Contexto de la zona"
+      },
+      {
+        "titulo": "Terreno",
+        "img": "assets/clientes/donato/imagen-2-mxe38vbm.jpg",
+        "pie": "Ubicación del predio · 21.76 ha"
+      }
+    ],
     "descuento": {
       "concepto": "Descuento por paquete",
       "monto": 50000
@@ -54,6 +65,7 @@
         "variantes": [
           "comercial",
           "vivienda-horizontal",
+          "vivienda-vertical",
           "lotes-residenciales",
           "hotel-turismo"
         ],
@@ -63,7 +75,7 @@
           {
             "id": "oferta",
             "corto": "Oferta",
-            "titulo": "1.1 Estudio de Oferta · Alcance comercial, vivienda horizontal, lotes residenciales y hotel / turismo",
+            "titulo": "1.1 Estudio de Oferta · Alcance comercial, vivienda horizontal, vivienda vertical, lotes residenciales y hotel / turismo",
             "entregable": "Reporte PDF",
             "grupos": [
               {
@@ -71,7 +83,7 @@
                 "items": [
                   "Análisis de plaza e infraestructura (lotes residenciales: vialidades, servicios y factibilidades de agua, drenaje y energía).",
                   "Análisis demográfico de la zona.",
-                  "Análisis de variables clave (segmento, rango, stock, ritmo de venta; comercial, vivienda horizontal y hotel / turismo: número de unidades; lotes residenciales: número de lotes, superficie, frente).",
+                  "Análisis de variables clave (segmento, rango, stock, ritmo de venta; comercial, vivienda horizontal, vivienda vertical y hotel / turismo: número de unidades; lotes residenciales: número de lotes, superficie, frente).",
                   "Análisis de proyectos en venta y renta, y de fraccionamientos de lotes residenciales en venta.",
                   "Tipo de comprador, cliente potencial (lotes residenciales: para construir vivienda propia o inversionista).",
                   "Comparativa de inventarios y tipos de entrega (lotes residenciales: etapas, amenidades, urbanización, servicios y escrituración).",
@@ -82,7 +94,7 @@
                 "titulo": "Benchmark",
                 "items": [
                   "Validación de zona / ubicación: determinamos el NSE de la zona, el número de personas en el polígono de influencia y la tendencia de crecimiento urbano.",
-                  "Unidades / m² totales y ocupación: información actualizada constantemente de las unidades y los m² totales de cada giro (comercial, vivienda horizontal, lotes residenciales y hotel / turismo), así como la ocupación y los niveles de venta y renta de los proyectos.",
+                  "Unidades / m² totales y ocupación: información actualizada constantemente de las unidades y los m² totales de cada giro (comercial, vivienda horizontal, vivienda vertical, lotes residenciales y hotel / turismo), así como la ocupación y los niveles de venta y renta de los proyectos.",
                   "Precios de referencia de la zona: presentamos los precios totales o por m² de venta/renta de los competidores de interés y los precios totales y por m² de lote de los fraccionamientos competidores, con su plusvalía histórica y esquemas de pago."
                 ]
               },
@@ -99,7 +111,7 @@
           {
             "id": "demanda",
             "corto": "Demanda",
-            "titulo": "1.2 Estudio de Demanda · Alcance comercial, vivienda horizontal, lotes residenciales y hotel / turismo",
+            "titulo": "1.2 Estudio de Demanda · Alcance comercial, vivienda horizontal, vivienda vertical, lotes residenciales y hotel / turismo",
             "entregable": "Reporte PDF",
             "nota": "Se determina la necesidad de demanda por giro, estimando la capacidad de mercado de cada uno. Se diseñan una encuesta y una entrevista de acuerdo a las necesidades del proyecto, que se aplican en puntos estratégicos del área nuclear del predio. Se realiza la estimación de demanda para cada uno de los giros analizados. Se realiza la estimación de demanda de lotes residenciales por segmento: comprador para construir vivienda propia y comprador inversionista (plusvalía). Se determina la demanda estadística por giro y segmento.",
             "grupos": [
@@ -125,7 +137,7 @@
               {
                 "titulo": "Estimación",
                 "items": [
-                  "Determinación de la capacidad de mercado de la zona (comercial, vivienda horizontal, lotes residenciales y hotel / turismo).",
+                  "Determinación de la capacidad de mercado de la zona (comercial, vivienda horizontal, vivienda vertical, lotes residenciales y hotel / turismo).",
                   "Determinación de giros generales y enfoque del proyecto (lotes residenciales: mezcla de superficies de lote).",
                   "Determinación general de metros cuadrados por enfoque (lotes residenciales: número de lotes por superficie y precio)."
                 ]
@@ -151,7 +163,7 @@
           "Evolución del mercado local en los últimos 5 años.",
           "Análisis del programa de rentas y comparativa de producto."
         ],
-        "inicio": 1
+        "inicio": 3
       },
       {
         "id": "definicion-producto",
@@ -228,7 +240,7 @@
       {
         "id": "modelo-financiero",
         "variante": "general",
-        "semanas": 4,
+        "semanas": 2,
         "inversion": 50000,
         "alcances": [
           {
@@ -299,26 +311,22 @@
         },
         {
           "nombre": "Marzo",
-          "semanas": 4
-        },
-        {
-          "nombre": "Abril",
-          "semanas": 1
+          "semanas": 3
         }
       ],
       "filas": [
         {
           "n": 1,
           "nombre": "Estudio de Mercado",
-          "desde": 0,
-          "hasta": 6,
+          "desde": 2,
+          "hasta": 8,
           "tipo": "trabajo"
         },
         {
           "n": 1,
           "nombre": "Presentación Estudio de Mercado",
-          "desde": 7,
-          "hasta": 7,
+          "desde": 9,
+          "hasta": 9,
           "tipo": "hito"
         },
         {
@@ -339,14 +347,14 @@
           "n": 3,
           "nombre": "Modelo Financiero",
           "desde": 12,
-          "hasta": 15,
+          "hasta": 13,
           "tipo": "trabajo"
         },
         {
           "n": 3,
           "nombre": "Presentación Modelo Financiero",
-          "desde": 16,
-          "hasta": 16,
+          "desde": 14,
+          "hasta": 14,
           "tipo": "hito"
         }
       ],
@@ -374,7 +382,7 @@
       {
         "servicio": "Estudio de Mercado",
         "concepto": "Finiquito 50%",
-        "fecha": "Enero",
+        "fecha": "Febrero",
         "monto": 95897.43
       },
       {
@@ -386,7 +394,7 @@
       {
         "servicio": "Modelo Financiero",
         "concepto": "Finiquito 50%",
-        "fecha": "Abril",
+        "fecha": "Marzo",
         "monto": 21794.87
       }
     ],
@@ -405,7 +413,7 @@
       "semanaInicio": 1,
       "esquemaPago": "50-50",
       "inicios": {
-        "estudio-mercado": 1,
+        "estudio-mercado": 3,
         "definicion-producto": 8,
         "modelo-financiero": 13
       }
